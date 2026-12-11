@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Pallet Loading &amp; Stacking Pattern Calculator (Euro 120x80 &amp; US 48x40) | FreightBoxCalc</title>
+  <meta name="description" content="Calculate how many cartons fit on a 120x80 cm Euro pallet or 48x40 inch US GMA pallet. Live top-down stacking diagram, automatic 90-degree rotation optimizer, and 20ft/40ft container pallet fit." />
+  <meta name="robots" content="index, follow" />
+  <!-- TODO(SEO): enable after setting your real domain
+  <link rel="canonical" href="https://YOUR-DOMAIN/pallet-calculator.html" />
+  -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "FreightBoxCalc - Pallet Loading & Stacking Pattern Calculator",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "All",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Free visual top-down pallet stacking calculator for Euro EPAL (120x80 cm), US GMA (48x40 in), and Asia (110x110 cm) pallets."
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How many cartons fit on a standard 48x40 inch US pallet?",
+        "acceptedAnswer": { "@type": "Answer", "text": "It depends on your carton footprint and maximum stack height. Enter your carton length, width, and height above to automatically compare lengthwise vs. rotated orientations and see the exact top-down layout with zero overhang." }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the maximum pallet height for Amazon FBA and 40ft HQ containers?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Amazon US FBA generally caps single-stacked pallet height at 72 inches (183 cm) including the ~15 cm wooden pallet deck. Standard 20ft/40ft GP container door openings allow up to ~220 cm, while 40ft HQ containers allow up to ~250 cm." }
+      },
+      {
+        "@type": "Question",
+        "name": "How many Euro pallets fit in a 20ft and 40ft shipping container?",
+        "acceptedAnswer": { "@type": "Answer", "text": "A 20ft GP dry container fits 11 Euro pallets (120x80 cm) on a single floor layer, while a 40ft GP or 40ft HQ fits 24 to 25 Euro pallets with zero overhang." }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#f8fafc; --card:#fff; --navy:#0f172a; --slate:#334155; --muted:#64748b; --border:#e2e8f0; --brand:#0284c7; --emerald:#059669; --amber:#d97706; --red:#dc2626; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif; background:var(--bg); color:var(--navy); line-height:1.55; }
+    a { color:var(--brand); text-decoration:none; }
+    .topbar { background:var(--navy); color:#fff; padding:14px 20px; border-bottom:3px solid var(--brand); }
+    .topbar-inner { max-width:1160px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .logo { font-size:1.12rem; font-weight:800; color:#fff; display:flex; align-items:center; gap:8px; }
+    .logo .badge { font-size:0.7rem; background:rgba(56,189,248,0.22); color:#7dd3fc; padding:2px 8px; border-radius:99px; font-weight:700; }
+    .nav-links { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:0.86rem; font-weight:700; }
+    .nav-links a { color:#cbd5e1; padding:4px 8px; border-radius:7px; }
+    .nav-links a.active { background:rgba(2,132,199,0.28); color:#fff; }
+    .nav-links a:hover { color:#fff; }
+
+    .container { max-width:1160px; margin:0 auto; padding:22px 16px 52px; }
+    .hero { margin-bottom:20px; }
+    .hero h1 { margin:0 0 6px; font-size:clamp(1.4rem,3vw,1.95rem); font-weight:850; }
+    .hero p { margin:0; color:var(--muted); font-size:0.95rem; max-width:800px; }
+
+    .workspace { display:grid; grid-template-columns:1fr 1.1fr; gap:20px; align-items:start; margin-bottom:26px; }
+    .workspace > * { min-width:0; }
+    @media (max-width:880px) { .workspace { grid-template-columns:1fr; } }
+
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; box-shadow:0 4px 16px rgba(15,23,42,0.04); }
+    .card h2 { margin:0 0 14px; font-size:1.05rem; font-weight:800; padding-bottom:10px; border-bottom:1px solid var(--border); }
+
+    .preset-row { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px; }
+    .preset-btn { border:2px solid var(--border); background:#f8fafc; border-radius:10px; padding:9px 6px; cursor:pointer; font-size:0.8rem; font-weight:800; color:var(--slate); text-align:center; }
+    .preset-btn.active { border-color:var(--brand); background:#e0f2fe; color:#0369a1; }
+    .preset-btn span { display:block; font-size:0.7rem; font-weight:600; color:var(--muted); margin-top:2px; }
+
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+    .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px; }
+    .field label { display:block; font-size:0.74rem; font-weight:700; color:var(--muted); margin-bottom:4px; }
+    .field input, .field select { width:100%; padding:9px 10px; border:1px solid #cbd5e1; border-radius:8px; font-size:0.92rem; font-weight:600; color:var(--navy); background:#fff; }
+    .field input:focus { outline:none; border-color:var(--brand); }
+
+    .canvas-stage { background:#0f172a; border-radius:12px; padding:14px; text-align:center; margin-bottom:14px; color:#fff; }
+    #palletCanvas { width:100%; max-width:440px; height:240px; display:block; margin:0 auto; }
+    .canvas-cap { font-size:0.78rem; color:#94a3b8; margin-top:6px; font-weight:600; }
+
+    .kpi-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:12px; }
+    .kpi { background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:11px; }
+    .kpi.hi { background:linear-gradient(135deg,#ecfdf5,#d1fae5); border-color:#6ee7b7; }
+    .kpi-l { font-size:0.72rem; font-weight:700; color:var(--muted); text-transform:uppercase; }
+    .kpi-v { font-size:1.3rem; font-weight:850; color:var(--navy); margin-top:2px; }
+    .kpi-s { font-size:0.75rem; color:var(--slate); font-weight:600; }
+
+    .note { background:#f0f9ff; border:1px solid #bae6fd; color:#0369a1; border-radius:10px; padding:10px 12px; font-size:0.84rem; font-weight:700; }
+    .note.warn { background:#fffbeb; border-color:#fcd34d; color:#92400e; }
+
+    .faq-item { border-bottom:1px solid var(--border); padding:11px 0; }
+    .faq-item:last-child { border-bottom:none; }
+    .faq-item h3 { margin:0 0 5px; font-size:0.95rem; }
+    .faq-item p { margin:0; font-size:0.88rem; color:var(--slate); }
+
+    footer { border-top:1px solid var(--border); padding-top:18px; margin-top:26px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; font-size:0.82rem; color:var(--muted); }
+    @media (max-width:600px) { .field input, .field select { font-size:16px; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="logo" href="./index.html"><span>📦 FreightBoxCalc</span><span class="badge">Free B2B Suite</span></a>
+      <nav class="nav-links">
+        <a href="./index.html">3D CBM &amp; Container</a>
+        <a class="active" href="./pallet-calculator.html">Pallet Pattern</a>
+        <a href="./fba-box-check.html">Amazon FBA Check</a>
+        <a href="./privacy.html">Privacy</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Free Euro &amp; 48×40 US Pallet Stacking Calculator</h1>
+      <p>Automatically optimize carton rotation (0° vs. 90° vs. mixed interlocking pattern) on Euro EPAL (120×80 cm), US GMA (48×40 in), or Asia (110×110 cm) pallets with instant top-down diagram and container fit.</p>
+    </section>
+
+    <section class="workspace">
+      <div class="card">
+        <h2>1. Pallet Standard &amp; Carton Dimensions</h2>
+        <div class="preset-row">
+          <button type="button" class="preset-btn active" data-p="eu">Euro EPAL<span>120 × 80 cm</span></button>
+          <button type="button" class="preset-btn" data-p="us">US GMA (FBA)<span>120 × 100 cm</span></button>
+          <button type="button" class="preset-btn" data-p="asia">Asia / Sea<span>110 × 110 cm</span></button>
+        </div>
+
+        <div class="grid-3">
+          <div class="field"><label for="cL">Carton Length (cm)</label><input id="cL" type="number" min="1" step="any" value="40" /></div>
+          <div class="field"><label for="cW">Carton Width (cm)</label><input id="cW" type="number" min="1" step="any" value="30" /></div>
+          <div class="field"><label for="cH">Carton Height (cm)</label><input id="cH" type="number" min="1" step="any" value="28" /></div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field"><label for="cWt">Carton Wt (kg)</label><input id="cWt" type="number" min="0" step="any" value="12" /></div>
+          <div class="field"><label for="cQty">Total Cartons</label><input id="cQty" type="number" min="1" step="1" value="240" /></div>
+          <div class="field"><label for="maxH">Max Pallet Height (cm)</label><input id="maxH" type="number" min="50" max="260" step="1" value="180" /></div>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label for="heightPreset">Quick Height Presets (includes 15 cm wood pallet deck)</label>
+          <select id="heightPreset">
+            <option value="180" selected>Amazon FBA / Standard Warehouse (180 cm / 71 in)</option>
+            <option value="220">Standard 20' / 40' GP Container Max (220 cm)</option>
+            <option value="245">40' HQ High Cube Max (245 cm)</option>
+            <option value="120">Double-Stackable Half Pallet (120 cm)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Optimal Top-Down Layer Pattern &amp; Container Fit</h2>
+        <div class="canvas-stage">
+          <canvas id="palletCanvas" width="440" height="240"></canvas>
+          <div id="canvasCap" class="canvas-cap">Top-down layer view · Zero overhang</div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi hi">
+            <div class="kpi-l">Cartons Per Pallet</div>
+            <div id="perPallet" class="kpi-v">0 ctns</div>
+            <div id="layerBreakdown" class="kpi-s">0 / layer × 0 layers</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">Total Pallets Needed</div>
+            <div id="totalPallets" class="kpi-v">0 pallets</div>
+            <div id="areaEff" class="kpi-s">Area fill: 0%</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">Loaded Pallet Weight</div>
+            <div id="palletWt" class="kpi-v">0 kg</div>
+            <div class="kpi-s">Includes ~20 kg wood pallet</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">Loaded Pallet Height</div>
+            <div id="palletHt" class="kpi-v">0 cm</div>
+            <div class="kpi-s">Includes 15 cm pallet deck</div>
+          </div>
+        </div>
+
+        <div id="contNote" class="note">Container fit summary will appear here.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item">
+        <h3>How many cartons fit on a standard 48x40 inch US pallet?</h3>
+        <p>It depends on your carton footprint and maximum stack height. Enter your carton length, width, and height above to automatically compare lengthwise vs. rotated orientations and see the exact top-down layout with zero overhang.</p>
+      </div>
+      <div class="faq-item">
+        <h3>What is the maximum pallet height for Amazon FBA and 40ft HQ containers?</h3>
+        <p>Amazon US FBA generally caps single-stacked pallet height at 72 inches (183 cm) including the ~15 cm wooden pallet deck. Standard 20ft/40ft GP container door openings allow up to ~220 cm, while 40ft HQ containers allow up to ~250 cm.</p>
+      </div>
+      <div class="faq-item">
+        <h3>How many Euro pallets fit in a 20ft and 40ft shipping container?</h3>
+        <p>A 20ft GP dry container fits 11 Euro pallets (120x80 cm) on a single floor layer, while a 40ft GP or 40ft HQ fits 24 to 25 Euro pallets with zero overhang.</p>
+      </div>
+    </section>
+
+    <footer>
+      <span>&copy; 2026 FreightBoxCalc. Independent client-side logistics toolkit.</span>
+      <span><a href="./index.html">3D CBM Calculator</a> · <a href="./fba-box-check.html">FBA Checker</a> · <a href="./privacy.html">Privacy</a></span>
+    </footer>
+  </main>
+
+  <script>
+    const PALLETS = {
+      eu: { name: "Euro EPAL (120×80 cm)", L: 120, W: 80, cap20: 11, cap40: 24 },
+      us: { name: "US GMA (120×100 cm / 48×40 in)", L: 120, W: 100, cap20: 10, cap40: 20 },
+      asia: { name: "Asia Standard (110×110 cm)", L: 110, W: 110, cap20: 10, cap40: 20 }
+    };
+    let activePallet = "eu";
+
+    function pos(v) { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 0; }
+
+    // Find best 2D packing: straight A, straight B, or split-band mixed orientation!
+    function solveLayer(pL, pW, cL, cW) {
+      if (cL <= 0 || cW <= 0) return { boxes: [], mode: "Invalid" };
+      let best = { boxes: [], mode: "Standard" };
+
+      function gridPack(bw, bh, ox, oy, limL, limW, rot) {
+        const res = [];
+        const nx = Math.floor(limL / bw), ny = Math.floor(limW / bh);
+        for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) res.push({ x: ox + i * bw, y: oy + j * bh, w: bw, h: bh, rot });
+        return res;
+      }
+
+      // 1. All 0 deg
+      const a = gridPack(cL, cW, 0, 0, pL, pW, false);
+      if (a.length > best.boxes.length) best = { boxes: a, mode: "Lengthwise (0°)" };
+
+      // 2. All 90 deg
+      const b = gridPack(cW, cL, 0, 0, pL, pW, true);
+      if (b.length > best.boxes.length) best = { boxes: b, mode: "Rotated (90°)" };
+
+      // 3. Mixed X-split (left columns 0°, remaining strip 90°)
+      const maxColsA = Math.floor(pL / cL);
+      for (let cols = 1; cols <= maxColsA; cols++) {
+        const usedX = cols * cL;
+        const left = gridPack(cL, cW, 0, 0, usedX, pW, false);
+        const right = gridPack(cW, cL, usedX, 0, pL - usedX, pW, true);
+        if (left.length + right.length > best.boxes.length) best = { boxes: left.concat(right), mode: "Mixed Interlocking (0° + 90°)" };
+      }
+
+      // 4. Mixed Y-split (top rows 0°, remaining strip 90°)
+      const maxRowsA = Math.floor(pW / cW);
+      for (let rows = 1; rows <= maxRowsA; rows++) {
+        const usedY = rows * cW;
+        const top = gridPack(cL, cW, 0, 0, pL, usedY, false);
+        const bot = gridPack(cW, cL, 0, usedY, pL, pW - usedY, true);
+        if (top.length + bot.length > best.boxes.length) best = { boxes: top.concat(bot), mode: "Mixed Interlocking (0° + 90°)" };
+      }
+      return best;
+    }
+
+    function update() {
+      const p = PALLETS[activePallet];
+      const cL = pos(document.getElementById("cL").value);
+      const cW = pos(document.getElementById("cW").value);
+      const cH = pos(document.getElementById("cH").value);
+      const cWt = pos(document.getElementById("cWt").value);
+      const cQty = Math.floor(pos(document.getElementById("cQty").value));
+      const maxH = pos(document.getElementById("maxH").value);
+      const usableH = Math.max(0, maxH - 15);
+
+      const sol = solveLayer(p.L, p.W, cL, cW);
+      const perLayer = sol.boxes.length;
+      const layers = cH > 0 ? Math.floor(usableH / cH) : 0;
+      const perPallet = perLayer * layers;
+      const totalPallets = perPallet > 0 ? Math.ceil(cQty / perPallet) : 0;
+      const areaPct = perLayer > 0 ? Math.round(((perLayer * cL * cW) / (p.L * p.W)) * 100) : 0;
+
+      document.getElementById("perPallet").textContent = `${perPallet} ctns`;
+      document.getElementById("layerBreakdown").textContent = `${perLayer} / layer × ${layers} layers`;
+      document.getElementById("totalPallets").textContent = `${totalPallets} pallet${totalPallets === 1 ? "" : "s"}`;
+      document.getElementById("areaEff").textContent = `Footprint utilization: ${areaPct}%`;
+      document.getElementById("palletWt").textContent = `${Math.round(perPallet * cWt + (perPallet > 0 ? 20 : 0)).toLocaleString("en-US")} kg`;
+      document.getElementById("palletHt").textContent = `${perPallet > 0 ? Math.round(layers * cH + 15) : 0} cm`;
+
+      const note = document.getElementById("contNote");
+      if (perPallet === 0) {
+        note.className = "note warn";
+        note.textContent = "Carton exceeds pallet footprint or max height. Increase max height or check carton size.";
+      } else {
+        note.className = "note";
+        const c20 = Math.ceil(totalPallets / p.cap20);
+        const c40 = Math.ceil(totalPallets / p.cap40);
+        note.textContent = `Pattern: ${sol.mode}. Container fit: ${totalPallets <= p.cap20 ? `Fits in 1 × 20' GP (${totalPallets}/${p.cap20} floor spots)` : `${c20} × 20' GP or ${c40} × 40' GP/HQ (${p.cap40} spots/container)`}.`;
+      }
+
+      // Draw Top-Down Pallet Diagram
+      const cv = document.getElementById("palletCanvas");
+      const ctx = cv.getContext("2d");
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      const scale = Math.min((cv.width - 60) / p.L, (cv.height - 46) / p.W);
+      const pw = p.L * scale, ph = p.W * scale;
+      const ox = (cv.width - pw) / 2, oy = (cv.height - ph) / 2;
+
+      // Wooden pallet deck
+      ctx.fillStyle = "#b45309";
+      ctx.fillRect(ox, oy, pw, ph);
+      ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 2;
+      ctx.strokeRect(ox, oy, pw, ph);
+
+      // Slats
+      ctx.fillStyle = "rgba(254, 243, 199, 0.18)";
+      for (let i = 0; i < 5; i++) ctx.fillRect(ox, oy + (i * ph) / 5 + 3, pw, ph / 10);
+
+      // Cartons
+      sol.boxes.forEach((b, idx) => {
+        const rx = ox + b.x * scale + 1.5;
+        const ry = oy + b.y * scale + 1.5;
+        const rw = b.w * scale - 3;
+        const rh = b.h * scale - 3;
+        ctx.fillStyle = b.rot ? "#34d399" : "#38bdf8";
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.2;
+        ctx.strokeRect(rx, ry, rw, rh);
+        if (rw > 22 && rh > 16) {
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 11px -apple-system, sans-serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(String(idx + 1), rx + rw / 2, ry + rh / 2);
+        }
+      });
+
+      document.getElementById("canvasCap").textContent = `${p.name} · ${perLayer} cartons/layer (${sol.mode}) · ${areaPct}% deck coverage`;
+    }
+
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activePallet = btn.dataset.p;
+        update();
+      });
+    });
+    document.getElementById("heightPreset").addEventListener("change", (e) => {
+      document.getElementById("maxH").value = e.target.value;
+      update();
+    });
+    ["cL", "cW", "cH", "cWt", "cQty", "maxH"].forEach(id => document.getElementById(id).addEventListener("input", update));
+    update();
+  </script>
+</body>
+</html>
